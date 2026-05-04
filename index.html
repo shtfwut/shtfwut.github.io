@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>东旭服务 · 极速入侵模拟 | 音乐氛围版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #03060c);
+            font-family: 'Segoe UI', 'Fira Code', 'Courier New', monospace;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 620px;
+            margin: 0 auto;
+            transition: 0.2s;
+        }
+        .glass-card {
+            background: rgba(12, 20, 35, 0.85);
+            backdrop-filter: blur(14px);
+            border-radius: 44px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 25px 45px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+            padding: 28px 24px;
+        }
+        .glow-text {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #B9F3FF, #3B82F6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        .input-field {
+            background: #0b1120;
+            border: 2px solid #2c5270;
+            border-radius: 60px;
+            padding: 14px 20px;
+            width: 100%;
+            font-size: 18px;
+            color: #a0f0ff;
+            font-family: monospace;
+            text-align: center;
+            outline: none;
+        }
+        .input-field:focus {
+            border-color: #0ff;
+            box-shadow: 0 0 10px cyan;
+        }
+        .btn {
+            background: linear-gradient(95deg, #14264b, #0a0f22);
+            border: none;
+            border-radius: 60px;
+            padding: 12px 28px;
+            font-weight: bold;
+            color: #d9f0ff;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            font-family: monospace;
+            transition: 0.2s;
+        }
+        .btn:hover {
+            background: #1f3a6b;
+            transform: scale(0.98);
+            border: 1px solid cyan;
+        }
+        .floating-warning {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #000000dd;
+            backdrop-filter: blur(20px);
+            border-left: 6px solid #f97316;
+            border-radius: 28px;
+            padding: 12px 24px;
+            z-index: 2000;
+            color: #ffd966;
+            font-weight: bold;
+            font-family: monospace;
+            box-shadow: 0 10px 25px black;
+            animation: fadeSlide 0.3s ease;
+            pointer-events: none;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; top: 0; }
+            to { opacity: 1; top: 20px; }
+        }
+        .progress-bar-bg {
+            background: #111a2c;
+            border-radius: 40px;
+            height: 12px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #0ea5e9, #c026d3);
+            transition: width 0.2s linear;
+        }
+        .option-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 25px;
+            justify-content: center;
+        }
+        .option-btn {
+            background: #0f172aba;
+            border: 1px solid #2c3e66;
+            border-radius: 60px;
+            padding: 10px 18px;
+            font-weight: bold;
+            color: #cbd5f0;
+            cursor: pointer;
+            flex: 1 0 130px;
+            text-align: center;
+            transition: 0.2s;
+            font-family: monospace;
+        }
+        .option-btn:hover {
+            background: #1e2b5e;
+            border-color: #3b82f6;
+            color: white;
+        }
+        .code-terminal {
+            background: #03060cee;
+            border-radius: 28px;
+            padding: 20px;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            color: #0f0;
+            height: 280px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            border: 1px solid #2dd4bf33;
+        }
+        .loading-spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #3b82f6;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .red-damage { color: #ff7777; background: #33000033; border-left: 3px solid red; padding: 6px; border-radius: 12px; }
+        .faceid-icon svg { width: 70px; height: 70px; filter: drop-shadow(0 0 8px #4ade80); }
+        .small-status { text-align: center; color: #8cf0b0; margin: 15px 0; }
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #0f172add;
+            backdrop-filter: blur(8px);
+            border-radius: 50px;
+            padding: 8px 16px;
+            font-size: 12px;
+            color: #a0f0ff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 999;
+            border: 1px solid #2dd4bf66;
+            cursor: pointer;
+            font-family: monospace;
+        }
+        .music-control:hover { background: #1e2a5e; }
+        .code-hint {
+            background: #00000066;
+            padding: 8px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-size: 11px;
+            color: #7e9ef0;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container" id="appRoot"></div>
+<div class="music-control" id="musicToggleBtn">
+    <span>🎵</span> <span id="musicStatusText">音乐萦绕</span>
+</div>
+
+<script>
+    // ======================= 优美背景音乐 =======================
+    let bgAudio = null;
+    let musicPlaying = false;
+    let audioContext = null;
+    let gainNode = null;
+    
+    function initAmbientMusic() {
+        if (audioContext) return;
+        try {
+            audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            gainNode = audioContext.createGain();
+            gainNode.gain.value = 0.25;
+            gainNode.connect(audioContext.destination);
+            
+            function startPad() {
+                if (!audioContext || audioContext.state !== 'running') return;
+                const now = audioContext.currentTime;
+                const pad = audioContext.createOscillator();
+                const padGain = audioContext.createGain();
+                pad.type = 'sine';
+                pad.frequency.value = 130.81;
+                padGain.gain.value = 0.08;
+                pad.connect(padGain);
+                padGain.connect(gainNode);
+                pad.start();
+                pad.stop(now + 8);
+                const pad2 = audioContext.createOscillator();
+                const padGain2 = audioContext.createGain();
+                pad2.type = 'triangle';
+                pad2.frequency.value = 196.00;
+                padGain2.gain.value = 0.05;
+                pad2.connect(padGain2);
+                padGain2.connect(gainNode);
+                pad2.start();
+                pad2.stop(now + 8);
+                setTimeout(() => { if(musicPlaying) startPad(); }, 7500);
+            }
+            
+            let noteIndex = 0;
+            const notes = [261.63, 293.66, 329.63, 261.63, 329.63, 392.00, 349.23, 293.66];
+            function playMelody() {
+                if (!musicPlaying || !audioContext || audioContext.state !== 'running') return;
+                const now = audioContext.currentTime;
+                const osc = audioContext.createOscillator();
+                const noteGain = audioContext.createGain();
+                osc.type = 'sine';
+                osc.frequency.value = notes[noteIndex % notes.length];
+                noteGain.gain.value = 0.12;
+                osc.connect(noteGain);
+                noteGain.connect(gainNode);
+                osc.start();
+                noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+                osc.stop(now + 1.2);
+                noteIndex++;
+                setTimeout(() => { if(musicPlaying) playMelody(); }, 2800);
+            }
+            
+            function ambianceDrone() {
+                if (!musicPlaying || !audioContext || audioContext.state !== 'running') return;
+                const drone = audioContext.createOscillator();
+                const droneGain = audioContext.createGain();
+                drone.type = 'sine';
+                drone.frequency.value = 82.41;
+                droneGain.gain.value = 0.04;
+                drone.connect(droneGain);
+                droneGain.connect(gainNode);
+                drone.start();
+                drone.stop(audioContext.currentTime + 12);
+                setTimeout(() => { if(musicPlaying) ambianceDrone(); }, 11000);
+            }
+            
+            if(musicPlaying) {
+                startPad();
+                playMelody();
+                ambianceDrone();
+            }
+        } catch(e) { console.log("audio error", e); }
+    }
+    
+    function startMusic() {
+        if (musicPlaying) return;
+        musicPlaying = true;
+        if (audioContext && audioContext.state === 'suspended') {
+            audioContext.resume().then(() => initAmbientMusic());
+        } else if (!audioContext) {
+            initAmbientMusic();
+            if (audioContext && audioContext.state === 'suspended') audioContext.resume();
+        } else {
+            initAmbientMusic();
+        }
+        const statusSpan = document.getElementById('musicStatusText');
+        if(statusSpan) statusSpan.innerText = '音乐萦绕';
+    }
+    
+    function stopMusic() {
+        if (!musicPlaying) return;
+        musicPlaying = false;
+        if (audioContext) {
+            if (gainNode) gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + 0.5);
+            setTimeout(() => { if(audioContext) audioContext.close().then(()=>{ audioContext = null; gainNode = null; }); }, 500);
+        }
+        const statusSpan = document.getElementById('musicStatusText');
+        if(statusSpan) statusSpan.innerText = '音乐关闭';
+    }
+    
+    document.getElementById('musicToggleBtn')?.addEventListener('click', () => {
+        if (musicPlaying) stopMusic();
+        else startMusic();
+    });
+    
+    // ---------- 状态机 ----------
+    let currentStep = 'cardNet'; 
+    let globalTimer = null;
+    let retryCounter = 0;
+    let codeIntervalRef = null;
+    let terminalAwaitingCode = false;   // 标记是否在等待两个特定代码
+    let enteredCodes = [];               // 存储玩家输入的代码
+    
+    const root = document.getElementById('appRoot');
+    function clearTimers() { if(globalTimer) clearTimeout(globalTimer); globalTimer = null; if(codeIntervalRef) clearInterval(codeIntervalRef); codeIntervalRef = null; }
+    
+    function showFloatingMessage(msg, duration=2000) {
+        let exist = document.querySelector('.floating-warning');
+        if(exist) exist.remove();
+        let div = document.createElement('div');
+        div.className = 'floating-warning';
+        div.innerText = msg;
+        document.body.appendChild(div);
+        setTimeout(() => div?.remove(), duration);
+    }
+    
+    function render() {
+        if (currentStep === 'cardNet') renderCardNet();
+        else if (currentStep === 'loadingBar') renderLoadingBar();
+        else if (currentStep === 'successMenu') renderSuccessMenu();
+        else if (currentStep === 'hackChoice') renderHackChoice();
+        else if (currentStep === 'hackAction') renderHackAction();
+        else if (currentStep === 'kaliRetryLoop') renderKaliRetryLoop();
+        else if (currentStep === 'hackerTerminalCmd') renderHackerTerminalCmd();
+        else if (currentStep === 'finalThanks') renderFinalThanks();
+    }
+    
+    // 1. 卡网
+    function renderCardNet() {
+        root.innerHTML = `
+            <div class="glass-card">
+                <div class="glow-text">⚡ 东旭安全网关 ⚡</div>
+                <input type="text" id="cardCode" class="input-field" placeholder="输入卡网密钥" autocomplete="off">
+                <button id="submitBtn" class="btn">🔓 验证身份</button>
+                <div style="margin-top:16px; text-align:center; font-size:12px;">* 内部通道 | 优美音乐伴随入侵旅程</div>
+            </div>
+        `;
+        document.getElementById('submitBtn')?.addEventListener('click', () => {
+            let val = document.getElementById('cardCode')?.value.trim();
+            if(val === '东旭NB666') {
+                showFloatingMessage('✅ 检测到开发者用户 | 已自动屏蔽高级防护', 1800);
+                startMusic();
+                setTimeout(() => { currentStep = 'loadingBar'; render(); }, 800);
+            } else showFloatingMessage('❌ 卡密错误 | 拒绝访问', 1300);
+        });
+    }
+    
+    // 2. 加载条
+    function renderLoadingBar() {
+        root.innerHTML = `<div class="glass-card" style="text-align:center;"><div class="load-section"><div class="progress-bar-bg"><div class="progress-fill" id="fillLoad"></div></div><div class="load-text" id="loadPercentText">正在尝试入侵东旭ACE服务器 0%</div></div><div style="margin-top:20px"><span class="loading-spinner"></span> 注入载荷 · 音乐伴行</div></div>`;
+        let percent = 0;
+        let interval = setInterval(() => {
+            percent += Math.floor(Math.random()*9)+3;
+            if(percent>=100) { percent=100; clearInterval(interval); document.getElementById('fillLoad').style.width='100%'; document.getElementById('loadPercentText').innerText='完成 | 入侵准备就绪'; setTimeout(()=>{ currentStep='successMenu'; render(); },600); }
+            document.getElementById('fillLoad').style.width=percent+'%';
+            document.getElementById('loadPercentText').innerText=`正在尝试入侵东旭ACE服务器 ${percent}%`;
+        }, 110);
+    }
+    
+    // 3. 入侵成功界面
+    function renderSuccessMenu() {
+        root.innerHTML = `
+            <div class="glass-card" style="text-align:center;">
+                <div style="font-size:48px; font-weight:800; background:linear-gradient(135deg,#FFD966,#4ade80); -webkit-background-clip:text; background-clip:text; color:transparent;">入侵成功</div>
+                <div class="faceid-icon" style="margin:15px auto;">${faceIdSvg()}</div>
+                <div class="small-status">🔐 服务器连接正常 | 已获取root</div>
+                <div class="option-grid">
+                    <div class="option-btn" data-act="aim">🎯 自瞄</div>
+                    <div class="option-btn" data-act="break">⚡ 断点子追</div>
+                    <div class="option-btn" data-act="hard">🖥️ 硬件子追</div>
+                    <div class="option-btn" data-act="hook">🧩 hook一下</div>
+                </div>
+            </div>
+        `;
+        document.querySelectorAll('.option-btn').forEach(btn=>{
+            btn.addEventListener('click',(e)=>{
+                let act = btn.getAttribute('data-act');
+                if(act === 'hook') { currentStep = 'hackChoice'; render(); }
+                else showFloatingMessage(`⚠️ ${btn.innerText} 功能正在研发`, 1200);
+            });
+        });
+    }
+    function faceIdSvg(){ return `<svg viewBox="0 0 24 24" fill="none" width="70" height="70"><circle cx="12" cy="12" r="10" stroke="#4ade80" stroke-width="1.2"/><path d="M9 9h.01M15 9h.01M8 14h8" stroke="#4ade80" stroke-width="1.5"/><circle cx="12" cy="12" r="8" stroke="#86efac" stroke-dasharray="2 2"/></svg>`; }
+    
+    function renderHackChoice() {
+        root.innerHTML = `<div class="glass-card" style="text-align:center;"><div style="font-size:26px;">🌀 HOOK模块</div><div class="option-grid"><div class="option-btn" id="hackInvade">💀 黑客入侵</div><div class="option-btn" id="dummyOpt">📡 其他工具</div></div></div>`;
+        document.getElementById('hackInvade')?.addEventListener('click',()=>{ currentStep='hackAction'; render(); });
+        document.getElementById('dummyOpt')?.addEventListener('click',()=>showFloatingMessage('敬请期待 1.0 正式版',1000));
+    }
+    
+    // 炫酷读写 + server文件失败分支 (与之前一致，保持完整流程)
+    function renderHackAction() {
+        root.innerHTML = `<div class="glass-card"><div class="code-terminal" id="hackTerminal" style="height:180px;">[系统] 初始化入侵载荷...<br>⚡ 正在读入/写入文件 ing...<br></div><div style="margin-top:15px"><span class="loading-spinner"></span> 注入深度漏洞</div></div>`;
+        const termDiv = document.getElementById('hackTerminal');
+        let steps = 0;
+        let writer = setInterval(()=>{
+            if(termDiv) { termDiv.innerHTML += `> 写入偏移 0x${Math.floor(Math.random()*0xFFFF).toString(16)} ...<br>`; termDiv.scrollTop = termDiv.scrollHeight; }
+            steps++;
+            if(steps>=6) {
+                clearInterval(writer);
+                setTimeout(()=>{
+                    if(termDiv) termDiv.innerHTML += `<span style="color:#ff8866;">[!] 下载server文件 ... 失败 !</span><br>`;
+                    setTimeout(()=> showServerOptions(), 700);
+                },300);
+            }
+        },450);
+        
+        function showServerOptions() {
+            root.innerHTML = `<div class="glass-card"><div class="code-terminal" style="background:#0a0c15;">⚠️ 下载 server 文件失败 | 错误代码: 0xE7F3<br>请选择补救措施:</div><div class="option-grid"><div class="option-btn" id="retryOpt">A. 重试</div><div class="option-btn" id="skipOpt">B. 跳过 (可能破坏系统)</div><div class="option-btn" id="otherNetOpt">C. 其他网络下载</div></div></div>`;
+            document.getElementById('retryOpt')?.addEventListener('click',()=>{ showFloatingMessage("重试等待5秒..."); setTimeout(()=>{ showFloatingMessage("✅ 下载成功",1000); proceedJavaSh(); },5000); });
+            document.getElementById('skipOpt')?.addEventListener('click',()=>{ showFloatingMessage("⚠️ 跳过可能破坏系统文件，继续",1700); setTimeout(proceedJavaSh,1500); });
+            document.getElementById('otherNetOpt')?.addEventListener('click',()=>{ renderOtherNetwork(); });
+        }
+        function renderOtherNetwork() {
+            root.innerHTML = `<div class="glass-card"><div>🌐 备用下载通道</div><div class="option-grid"><div class="option-btn" id="uniDown">A. 联通下载</div><div class="option-btn" id="fastDown">B. 快速下载</div></div></div>`;
+            document.getElementById('uniDown')?.addEventListener('click',()=> finalOtherOk());
+            document.getElementById('fastDown')?.addEventListener('click',()=> finalOtherOk());
+            function finalOtherOk(){ showFloatingMessage("✅ 下载成功(备用)",1000); setTimeout(proceedJavaSh,1000); }
+        }
+        function proceedJavaSh() {
+            root.innerHTML = `<div class="glass-card" style="text-align:center;"><div class="loading-spinner"></div><div id="dlStatus">⚡ 部署组件中...</div></div>`;
+            const statusDiv = document.getElementById('dlStatus');
+            setTimeout(()=>{ if(statusDiv) statusDiv.innerText = "📥 下载 JAVA 文件 ..."; setTimeout(()=>{ if(statusDiv) statusDiv.innerText = "✅ 下载成功"; setTimeout(()=>{ if(statusDiv) statusDiv.innerText = "📡 正在下载 东旭serve.sh ..."; setTimeout(()=>{ if(statusDiv) statusDiv.innerText = "✅ 下载成功"; setTimeout(()=>{ renderPostChoice(); },1300); },1500); },1200); },1300); },500);
+        }
+        function renderPostChoice() {
+            root.innerHTML = `<div class="glass-card" style="text-align:center;"><div style="font-size:22px;">📀 组件准备就绪</div><div class="option-grid"><div class="option-btn" id="continueDl">A 继续下载黑客文件</div><div class="option-btn" id="safeExitNow">B 安全退出</div></div></div>`;
+            document.getElementById('continueDl')?.addEventListener('click',()=>{
+                showFloatingMessage("继续提取黑客载荷...");
+                setTimeout(()=>{
+                    root.innerHTML = `<div class="glass-card" style="text-align:center;"><div class="loading-spinner"></div>🕷️ 下载黑客.java ...</div>`;
+                    setTimeout(()=>{ showFloatingMessage("✅ 下载成功",800); setTimeout(()=>{
+                        root.innerHTML = `<div class="glass-card" style="text-align:center;"><div class="loading-spinner"></div>🎯 server.exe 注入成功</div>`;
+                        setTimeout(()=>{ currentStep = 'kaliRetryLoop'; render(); },1800);
+                    },1200); },1300);
+                },600);
+            });
+            document.getElementById('safeExitNow')?.addEventListener('click',()=>{
+                showFloatingMessage("已安全退出，会话冻结",2000);
+                root.innerHTML = `<div class="glass-card" style="text-align:center;">🔒 安全退出 | 可以继续退出<br><button class="btn" id="resetSys">重置</button></div>`;
+                document.getElementById('resetSys')?.addEventListener('click',()=>{ currentStep='cardNet'; render(); });
+            });
+        }
+    }
+    
+    // kaill.sh成功 + kall.exe 重复10次失败 (保持不变)
+    function renderKaliRetryLoop() {
+        let failCount = 0;
+        function updateUI(message) {
+            root.innerHTML = `<div class="glass-card"><div class="code-terminal" id="kaliTerminal" style="height:260px;">${message}</div><div style="margin-top:12px; text-align:center"><span class="loading-spinner"></span> 持续渗透中...</div></div>`;
+        }
+        updateUI("> 开始下载 kaill.sh ...<br>> ✅ 下载成功 (3秒后继续)<br>");
+        setTimeout(()=>{
+            function attemptExe() {
+                if(failCount < 10) {
+                    failCount++;
+                    updateUI(`> 正在下载 kall.exe ... 第${failCount}次尝试<br>> ❌ 下载失败 (远程服务器拒绝)<br>`);
+                    setTimeout(attemptExe, 800);
+                } else {
+                    updateUI(`> 下载已多次失败 (10次)<br>⚠️ 无法建立稳定连接<br>`);
+                    setTimeout(()=> renderFailOptions(), 1000);
+                }
+            }
+            setTimeout(attemptExe, 800);
+        }, 2500);
+        
+        function renderFailOptions() {
+            root.innerHTML = `<div class="glass-card"><div class="code-terminal" style="background:#0a0c15;">⚠️ 多次下载失败 | 请选择补救措施:</div><div class="option-grid"><div class="option-btn" id="retryAgain">A. 重试</div><div class="option-btn" id="skipDamage">B. 跳过(可能损坏文件)</div><div class="option-btn" id="changeNet">C. 更换网络</div></div></div>`;
+            document.getElementById('retryAgain')?.addEventListener('click',()=>{
+                showFloatingMessage("重试成功！强制建立通道",1200); setTimeout(()=>{ goToTerminalCmd(); },1000);
+            });
+            document.getElementById('skipDamage')?.addEventListener('click',()=>{
+                showFloatingMessage("已跳过损坏风险，强制继续",1400); setTimeout(goToTerminalCmd,1000);
+            });
+            document.getElementById('changeNet')?.addEventListener('click',()=>{
+                root.innerHTML = `<div class="glass-card"><div>🌐 更换网络节点</div><div class="option-grid"><div class="option-btn" id="chinaDown">A 中华下载</div><div class="option-btn" id="liantongDown">B 联通下载</div></div></div>`;
+                document.getElementById('chinaDown')?.addEventListener('click',()=> finalNetOk());
+                document.getElementById('liantongDown')?.addEventListener('click',()=> finalNetOk());
+                function finalNetOk(){ showFloatingMessage("✅ 下载成功 (新节点)",1000); setTimeout(goToTerminalCmd,1100); }
+            });
+        }
+        function goToTerminalCmd() { 
+            currentStep = 'hackerTerminalCmd'; 
+            enteredCodes = [];
+            terminalAwaitingCode = true;
+            render(); 
+        }
+    }
+    
+    // 黑客终端 + 需要玩家输入两个特定代码 (los 和 bos) 才能触发30秒炫酷代码画面
+    function renderHackerTerminalCmd() {
+        root.innerHTML = `
+            <div class="glass-card" style="text-align:center;">
+                <div class="code-terminal" id="cmdDisplay" style="height:200px; font-size:12px;">[ 东旭交互控制台 ]\n> 系统需要验证身份，请输入两个特定指令解锁高级入侵序列...\n> 提示: 输入 "los" 查看时间, "bos" 更改密钥 (按顺序输入即可)\n</div>
+                <input type="text" id="cmdInput" class="input-field" placeholder=">> 输入命令" style="margin-top:12px; padding:10px;">
+                <button id="sendCmdBtn" class="btn" style="margin-top:10px;">执行指令</button>
+                <div class="code-hint">⚡ 需要依次输入: los ➜ bos 即可触发黑客狂暴代码</div>
+            </div>
+        `;
+        const display = document.getElementById('cmdDisplay');
+        const inputBox = document.getElementById('cmdInput');
+        const sendBtn = document.getElementById('sendCmdBtn');
+        let hackTriggered = false;
+        
+        function appendToTerminal(msg) {
+            if(display) {
+                display.innerHTML += `\n> ${msg}`;
+                display.scrollTop = display.scrollHeight;
+            }
+        }
+        
+        function processCommand(cmd) {
+            let lower = cmd.trim().toLowerCase();
+            if(hackTriggered) {
+                appendToTerminal(`命令已忽略，入侵序列已激活。`);
+                return;
+            }
+            if(lower === 'los') {
+                if(enteredCodes.length === 0 || (enteredCodes.length === 1 && enteredCodes[0] !== 'bos')) {
+                    if(!enteredCodes.includes('los')) {
+                        enteredCodes.push('los');
+                        appendToTerminal(`[系统] los 已记录 | 当前时间: ${new Date().toLocaleString()}`);
+                        if(enteredCodes.length === 1) appendToTerminal(`还需输入 "bos" 完成验证。`);
+                    } else {
+                        appendToTerminal(`los 已输入过，请输入 bos。`);
+                    }
+                } else {
+                    appendToTerminal(`无效顺序，请重新输入 los 然后 bos。`);
+                }
+            }
+            else if(lower === 'bos') {
+                if(enteredCodes.length === 1 && enteredCodes[0] === 'los') {
+                    enteredCodes.push('bos');
+                    appendToTerminal(`[系统] bos 验证通过 | 密钥已更改 (演示)。`);
+                    appendToTerminal(`✅ 双重验证成功！即将启动黑客深度渗透模块...`);
+                    setTimeout(() => {
+                        if(!hackTriggered) {
+                            hackTriggered = true;
+                            startHacker30Seconds(display);
+                        }
+                    }, 1200);
+                } else {
+                    appendToTerminal(`验证失败，请先输入 "los" 再输入 "bos"。`);
+                }
+            }
+            else if(lower === 'help') {
+                appendToTerminal(`可用命令: los (查看时间) | bos (更改密钥) | xlh (重置) | cji (退出)`);
+            }
+            else if(lower === 'xlh') {
+                appendToTerminal(`⚠️ 重置整个系统...`);
+                setTimeout(()=>{ currentStep='cardNet'; render(); },800);
+            }
+            else if(lower === 'cji') {
+                appendToTerminal(`🔒 安全退出进程...`);
+                setTimeout(()=>{ showFloatingMessage("会话安全终止",1200); root.innerHTML = `<div class="glass-card">已退出 <button class="btn" onclick="location.reload()">重新进入</button></div>`; },500);
+            }
+            else {
+                appendToTerminal(`未知指令: ${cmd} | 输入 help 获取帮助`);
+            }
+        }
+        
+        sendBtn.onclick = () => {
+            let val = inputBox.value.trim();
+            if(val) {
+                processCommand(val);
+                inputBox.value = '';
+            }
+        };
+        inputBox.addEventListener('keypress', (e) => {
+            if(e.key === 'Enter') {
+                let val = inputBox.value.trim();
+                if(val) processCommand(val);
+                inputBox.value = '';
+            }
+        });
+        
+        function startHacker30Seconds(terminalDiv) {
+            // 清除之前的提示，开始炫酷代码滚动
+            terminalDiv.innerHTML = `[ 入侵序列已解锁 ]\n> 正在加载高级攻击向量...\n`;
+            const codeLines = [
+                "[+] bypassing ASLR ...", "[*] heap spray 0x90909090", "[!] ROP chain crafted", 
+                "[>] kernel exploit CVE-2024-xxxx", "[#] token stealing", "[~] dkom攻击", 
+                "[+] hooking SSDT", "[!] 注入驱动", "[+] 绕过CFG", "[>] 内存dump", 
+                "[+] 权限提升SYSTEM", "[#] 窃取哈希", "[+] 隐藏进程", "[*] 反调试绕过",
+                "[+] 端口复用", "[>] 反射型DLL", "[+] ETW 补丁", "[*] 内核回调劫持",
+                "[!] 提权成功", "[+] 安装后门"
+            ];
+            let idx = 0;
+            if(codeIntervalRef) clearInterval(codeIntervalRef);
+            codeIntervalRef = setInterval(() => {
+                if(terminalDiv) {
+                    let randomLine = codeLines[Math.floor(Math.random() * codeLines.length)];
+                    terminalDiv.innerHTML += `\n> ${randomLine}  [${new Date().toLocaleTimeString()}]`;
+                    terminalDiv.scrollTop = terminalDiv.scrollHeight;
+                    idx++;
+                    if(idx >= 28) { // 大约30秒
+                        clearInterval(codeIntervalRef);
+                        codeIntervalRef = null;
+                        terminalDiv.innerHTML += `\n\n✨ 序列执行完毕，正在生成最终报告... ✨`;
+                        setTimeout(() => {
+                            currentStep = 'finalThanks';
+                            render();
+                        }, 1500);
+                    }
+                }
+            }, 1050);
+            globalTimer = setTimeout(() => {
+                if(codeIntervalRef) clearInterval(codeIntervalRef);
+                if(currentStep === 'hackerTerminalCmd') {
+                    currentStep = 'finalThanks';
+                    render();
+                }
+            }, 31000);
+        }
+    }
+    
+    function renderFinalThanks() {
+        if(globalTimer) clearTimeout(globalTimer);
+        if(codeIntervalRef) clearInterval(codeIntervalRef);
+        root.innerHTML = `
+            <div class="glass-card" style="text-align:center;">
+                <div style="font-size:28px; font-weight:bold;">🎉 1.0 正式版已完成 🎉</div>
+                <div style="margin: 28px 0; font-size: 18px; background: #0f111a; padding: 20px; border-radius: 32px;">
+                    可以关注 <span style="color:#facc15; font-weight:bold;">晚风寄信账号</span> 吗？😘<br>
+                    <span style="font-size:14px;">感谢体验，优美音乐伴您同行！</span>
+                </div>
+                <button class="btn" id="restartBtn">🔁 重新启动系统</button>
+            </div>
+        `;
+        document.getElementById('restartBtn')?.addEventListener('click', () => {
+            clearTimers();
+            currentStep = 'cardNet';
+            render();
+        });
+    }
+    
+    render();
+</script>
+</body>
+</html>
